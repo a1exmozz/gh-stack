@@ -181,8 +181,7 @@ an ancestor of the branch.
 
 ## More detail
 
-`gh stack <command> --help` is authoritative for flags and arguments. Note that
-`gh stack help <command>` does **not** work — it prints the top-level help.
+`gh stack <command> --help` is authoritative for flags and arguments.
 
 Open the reference whose trigger matches the task; no need to preload all three.
 

@@ -47,6 +47,12 @@ locally, then push to GitHub to create your stack of PRs.`,
 
   # Keep your local in sync with remote
   $ gh stack sync`,
+		Annotations: map[string]string{
+			cobra.CommandDisplayNameAnnotation: "gh stack",
+		},
+		CompletionOptions: cobra.CompletionOptions{
+			DisableDefaultCmd: true,
+		},
 		Version:       Version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -81,8 +87,6 @@ locally, then push to GitHub to create your stack of PRs.`,
 		}
 	}
 
-	root.SetVersionTemplate("gh stack version {{.Version}}\n")
-
 	root.SetOut(cfg.Out)
 	root.SetErr(cfg.Err)
 
@@ -92,6 +96,7 @@ locally, then push to GitHub to create your stack of PRs.`,
 		&cobra.Group{ID: "nav", Title: "Navigation:"},
 		&cobra.Group{ID: "utils", Title: "Utilities:"},
 	)
+	root.SetHelpCommandGroupID("utils")
 
 	defaultHelp := root.HelpFunc()
 	root.SetHelpFunc(func(cmd *cobra.Command, args []string) {
@@ -215,11 +220,8 @@ func execute(cmd *rootCommand, args []string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	// Wrap in a "gh" parent so help output shows "gh stack" instead of just "stack".
-	wrapCmd := &cobra.Command{Use: "gh", SilenceUsage: true, SilenceErrors: true}
-	wrapCmd.AddCommand(cmd.Command)
-	wrapCmd.SetArgs(append([]string{"stack"}, args...))
-	err := wrapCmd.ExecuteContext(ctx)
+	cmd.SetArgs(args)
+	err := cmd.ExecuteContext(ctx)
 	var exitErr *ExitError
 	if err != nil && !errors.As(err, &exitErr) {
 		fmt.Fprintln(cmd.ErrOrStderr(), err)
