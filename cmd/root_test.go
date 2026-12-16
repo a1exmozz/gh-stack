@@ -112,13 +112,14 @@ func TestRootCmd_UpdateNoticeExcludedCommands(t *testing.T) {
 		version  string
 		disabled bool
 		wantErr  bool
+		wantHelp string
 	}{
-		{name: "no command"},
+		{name: "no command", args: []string{}},
 		{name: "help flag", args: []string{"--help"}},
-		{name: "help command", args: []string{"help", "probe"}},
+		{name: "help command", args: []string{"help", "probe"}, wantHelp: "gh stack probe"},
 		{name: "subcommand help", args: []string{"probe", "--help"}},
 		{name: "version", args: []string{"--version"}},
-		{name: "completion generation", args: []string{"completion", "bash"}},
+		{name: "unsupported completion generation", args: []string{"completion", "bash"}, wantErr: true},
 		{name: "completion request", args: []string{cobra.ShellCompRequestCmd, "probe", ""}},
 		{name: "completion without descriptions", args: []string{cobra.ShellCompNoDescRequestCmd, "probe", ""}},
 		{name: "invalid command", args: []string{"unknown"}, wantErr: true},
@@ -146,15 +147,19 @@ func TestRootCmd_UpdateNoticeExcludedCommands(t *testing.T) {
 				Args: cobra.NoArgs,
 				RunE: func(*cobra.Command, []string) error { return nil },
 			})
-			root.SetArgs(append([]string{}, tt.args...))
-			err := root.Execute()
+			err := execute(root, tt.args)
 			if tt.wantErr {
 				require.Error(t, err)
+				assert.Empty(t, stdout.String())
+				assert.Equal(t, err.Error()+"\n", stderr.String())
 			} else {
 				require.NoError(t, err)
 			}
 			assert.Zero(t, checks)
 			assert.NotContains(t, stdout.String()+stderr.String(), "A new release")
+			if tt.wantHelp != "" {
+				assert.Contains(t, stdout.String(), tt.wantHelp)
+			}
 			if tt.name == "version" {
 				assert.Equal(t, "gh stack version 0.1.1\n", stdout.String())
 			}

@@ -1,6 +1,6 @@
 # Command behavior
 
-`gh stack <command> --help` is authoritative for flags and arguments. (`gh stack help <command>` only prints the top-level help.) This file only covers behavior `--help` does not
+`gh stack <command> --help` is authoritative for flags and arguments. This file only covers behavior `--help` does not
 explain: preconditions, side effects, atomicity, and failure modes.
 
 ## Contents
